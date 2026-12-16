@@ -3,138 +3,269 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LU Cloer – Kunden-App</title>
+  <title>Lohnunternehmen Cloer – Kunden-App</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-stone-100 text-stone-900 min-h-screen font-sans">
-  <div id="app" class="max-w-lg mx-auto min-h-screen bg-white shadow-md flex flex-col">
-    <!-- Kopfzeile -->
-    <header class="bg-emerald-800 text-white p-4 shadow flex items-center justify-between">
-      <div>
-        <h1 class="text-lg font-bold tracking-tight">Lohnunternehmen Cloer</h1>
-        <p class="text-xs text-emerald-200">Lohnunternehmen & Ersatzteilhandel · Bösel-Hülsberg</p>
+<body class="bg-slate-100 text-slate-900 min-h-screen font-sans">
+  <div id="app" class="max-w-lg mx-auto min-h-screen bg-slate-50 shadow-lg flex flex-col border-x border-slate-200">
+
+    <!-- Kopfzeile mit individuellem Emblem-Logo -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <!-- Emblem: Zwei Monteure mit Schraubenschlüssel, Ähre & Zahnrad -->
+          <svg viewBox="0 0 120 120" class="w-14 h-14 shrink-0" aria-label="Logo Lohnunternehmen Cloer">
+            <circle cx="60" cy="60" r="56" fill="#f8fafc" stroke="#1e3a8a" stroke-width="3.5" />
+            <circle cx="60" cy="60" r="51" fill="none" stroke="#15803d" stroke-width="2" />
+            <!-- Linker Monteur (blaue Latzhose) -->
+            <g transform="translate(14,24)">
+              <circle cx="16" cy="12" r="5.5" fill="#f1c27d" stroke="#1e293b" stroke-width="1.3"/>
+              <path d="M10 10 Q16 4 23 10 Z" fill="#ca8a04" stroke="#1e293b" stroke-width="1.1"/>
+              <rect x="9" y="18" width="14" height="22" rx="3" fill="#1d4ed8" stroke="#1e293b" stroke-width="1.3"/>
+              <path d="M9 20 L3 30 L8 33 L12 24" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2"/>
+              <path d="M23 20 L29 28 L25 31 L20 24" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2"/>
+              <!-- Schraubenschlüssel links -->
+              <rect x="0" y="29" width="9" height="3" rx="1" fill="#64748b" stroke="#1e293b" stroke-width="1"/>
+              <!-- Goldene Ähre -->
+              <ellipse cx="30" cy="24" rx="3" ry="5.5" fill="#d97706" stroke="#92400e" stroke-width="1"/>
+              <path d="M11 40 L9 56 L14 56 L16 43 L18 56 L23 56 L21 40 Z" fill="#1e3a8a" stroke="#1e293b" stroke-width="1.3"/>
+            </g>
+            <!-- Rechter Monteur (blaue Latzhose) -->
+            <g transform="translate(74,24)">
+              <circle cx="16" cy="12" r="5.5" fill="#f1c27d" stroke="#1e293b" stroke-width="1.3"/>
+              <path d="M9 10 Q16 4 22 10 Z" fill="#ca8a04" stroke="#1e293b" stroke-width="1.1"/>
+              <rect x="9" y="18" width="14" height="22" rx="3" fill="#1d4ed8" stroke="#1e293b" stroke-width="1.3"/>
+              <path d="M9 20 L3 28 L7 31 L12 24" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2"/>
+              <path d="M23 20 L29 30 L24 33 L20 24" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.2"/>
+              <!-- Goldene Zahnrad-Scheibe -->
+              <circle cx="3" cy="25" r="4.5" fill="#d97706" stroke="#92400e" stroke-width="1.2"/>
+              <!-- Schraubenschlüssel rechts -->
+              <rect x="23" y="29" width="9" height="3" rx="1" fill="#64748b" stroke="#1e293b" stroke-width="1"/>
+              <path d="M11 40 L9 56 L14 56 L16 43 L18 56 L23 56 L21 40 Z" fill="#1e3a8a" stroke="#1e293b" stroke-width="1.3"/>
+            </g>
+            <!-- Goldene Ähren unten -->
+            <path d="M28 96 Q42 106 54 108" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M92 96 Q78 106 66 108" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="60" y="96" text-anchor="middle" font-size="8" font-weight="bold" fill="#1e293b">Bösel-Hülsberg</text>
+          </svg>
+
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Lohnunternehmen Cloer</h1>
+            <p class="text-xs font-medium text-slate-600">und Handel mit Ersatzteilen · Bösel-Hülsberg</p>
+            <div id="userBadge" class="hidden mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold bg-blue-50 text-blue-900 border border-blue-200 px-2 py-0.5 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <span id="userBadgeText"></span>
+            </div>
+          </div>
+        </div>
+
+        <button id="logoutBtn" onclick="logout()"
+          class="hidden text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg border border-slate-300 shrink-0">
+          Abmelden
+        </button>
       </div>
-      <button id="logoutBtn" onclick="logout()" class="hidden text-xs bg-emerald-900 hover:bg-emerald-950 px-3 py-1.5 rounded-lg border border-emerald-700">
-        Abmelden
-      </button>
     </header>
 
     <!-- Login-Ansicht -->
-    <main id="loginView" class="p-6 flex-1 flex flex-col justify-center">
-      <div class="bg-stone-50 border border-stone-200 rounded-2xl p-6 shadow-sm">
-        <h2 class="text-xl font-bold text-stone-800 mb-1">Willkommen in der Kunden-App</h2>
-        <p class="text-sm text-stone-600 mb-5">Melden Sie sich mit Ihrer Kundennummer und Ihrer PIN an.</p>
+    <main id="loginView" class="p-5 flex-1 flex flex-col justify-center">
+      <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div class="inline-block text-xs font-bold uppercase tracking-wider text-blue-900 bg-blue-100 px-2.5 py-1 rounded-full mb-2">
+          Kunden- & Hof-Portal
+        </div>
+        <h2 class="text-xl font-bold text-slate-900 mb-1">Willkommen bei LU Cloer</h2>
+        <p class="text-sm text-slate-600 mb-5">Melden Sie sich mit Ihrer Kundennummer und Ihrer persönlichen PIN an.</p>
 
         <form onsubmit="handleLogin(event)" class="space-y-4">
           <div>
-            <label class="block text-sm font-medium text-stone-700 mb-1">Kundennummer</label>
-            <input id="loginCustomerNumber" type="text" required placeholder="z. B. 1001"
-              class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Kundennummer</label>
+            <input id="loginCustomerNumber" type="text" required placeholder="z. B. 1042"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-800" />
           </div>
           <div>
-            <label class="block text-sm font-medium text-stone-700 mb-1">Persönliche PIN</label>
-            <input id="loginPin" type="password" inputmode="numeric" required placeholder="4-stellige PIN"
-              class="w-full px-3.5 py-2.5 border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Persönliche PIN</label>
+            <input id="loginPin" type="password" inputmode="text" required placeholder="Ihre PIN eingeben"
+              class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-800" />
           </div>
-          <p id="loginError" class="text-sm text-red-600 hidden"></p>
-          <button type="submit"
-            class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl shadow transition">
+
+          <div id="loginError" class="hidden text-xs bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl leading-relaxed"></div>
+
+          <button type="submit" id="loginSubmitBtn"
+            class="w-full bg-blue-900 hover:bg-blue-950 text-white font-semibold py-3 rounded-xl shadow-sm transition">
             Anmelden
           </button>
         </form>
       </div>
-      <p class="text-xs text-center text-stone-400 mt-6">
-        Korsorsstraße 31 · 26219 Bösel-Hülsberg · Noch keine Zugangsdaten? Sprechen Sie uns gerne auf dem Hof an.
+
+      <p class="text-xs text-center text-slate-500 mt-6 leading-relaxed">
+        Korsorsstraße 31 · 26219 Bösel-Hülsberg<br/>
+        Noch keine Zugangsdaten? Sprechen Sie uns gerne direkt auf dem Hof an.
       </p>
     </main>
 
     <!-- Hauptbereich nach Anmeldung -->
     <main id="mainView" class="hidden flex-1 flex flex-col">
-      <!-- Navigation -->
-      <nav class="grid grid-cols-3 border-b border-stone-200 bg-stone-50 text-sm font-medium">
-        <button onclick="switchTab('home')" id="tab-home" class="py-3 text-center border-b-2 border-emerald-700 text-emerald-800 font-semibold">
-          Aktuelles
+      <!-- Navigation in Dunkelblau -->
+      <nav id="mainNav" class="grid grid-cols-2 gap-1.5 p-2.5 bg-white border-b border-slate-200">
+        <button onclick="switchTab('offers')" id="tab-offers"
+          class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-900 text-white shadow-sm transition">
+          Angebote & Stempel
         </button>
-        <button onclick="switchTab('stamps')" id="tab-stamps" class="py-3 text-center border-b-2 border-transparent text-stone-600">
-          Stempelkarte
+        <button onclick="switchTab('news')" id="tab-news"
+          class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Hof-News (Lohnbetrieb)
         </button>
-        <button onclick="switchTab('admin')" id="tab-admin" class="hidden py-3 text-center border-b-2 border-transparent text-stone-600">
-          Verwaltung
+        <button onclick="switchTab('admin')" id="tab-admin"
+          class="hidden py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Chef-Bereich
         </button>
       </nav>
 
-      <!-- Tab 1: Saison-Highlight & News -->
-      <section id="section-home" class="p-4 space-y-5">
-        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-200/70 px-2.5 py-0.5 rounded-full">
-              Saison-Highlight
+      <!-- TAB 1: Angebote & Treue-Stempel (Ersatzteilhandel) -->
+      <section id="section-offers" class="p-4 space-y-4">
+        <!-- Angebot der Woche Karte -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">
+              Angebot der Woche · Ersatzteilhandel
             </span>
-            <span id="highlightPrice" class="text-xs font-semibold text-amber-900"></span>
           </div>
-          <h3 id="highlightTitle" class="text-lg font-bold text-stone-900 mt-2">Wird geladen...</h3>
-          <p id="highlightDesc" class="text-sm text-stone-700 mt-1 leading-relaxed"></p>
+
+          <h3 id="highlightTitle" class="text-lg font-extrabold text-slate-900 leading-snug">Wird geladen...</h3>
+          <p id="highlightDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+
+          <!-- Preis-Box in Gold/Amber -->
+          <div class="flex items-baseline gap-3 pt-1">
+            <span id="highlightPriceTag" class="inline-block bg-amber-600 text-white font-extrabold text-lg px-3 py-1 rounded-xl shadow-sm">
+              Auf Anfrage
+            </span>
+            <span id="highlightPriceNote" class="text-xs text-slate-500">Abholung ab Hof Bösel oder zzgl. Versand</span>
+          </div>
+
+          <!-- Mengenauswahl & Abholung/Versand -->
+          <div class="pt-2 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-700">Menge:</span>
+                <button type="button" onclick="changeOrderQty(-1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">−</button>
+                <span id="orderQty" class="w-6 text-center font-bold text-sm">1</span>
+                <button type="button" onclick="changeOrderQty(1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 hover:bg-slate-100">+</button>
+              </div>
+              <div id="orderTotalBox" class="text-xs font-semibold text-slate-700"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="deliveryPickupBtn" onclick="setDeliveryMode('Abholung ab Hof')"
+                class="py-2 px-2 rounded-xl text-xs font-bold border-2 border-blue-900 bg-blue-50 text-blue-900">
+                ✓ Abholung ab Hof
+              </button>
+              <button type="button" id="deliveryShippingBtn" onclick="setDeliveryMode('Bitte mit Versand')"
+                class="py-2 px-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-600">
+                Bitte mit Versand
+              </button>
+            </div>
+
+            <!-- WhatsApp Bestell-Button (Grün) -->
+            <button type="button" onclick="orderViaWhatsApp()"
+              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl shadow-sm flex items-center justify-center gap-2 text-sm transition">
+              <span>💬</span>
+              <span id="whatsappBtnLabel">Per WhatsApp bestellen (1 Stück, Abholung ab Hof)</span>
+            </button>
+          </div>
         </div>
 
-        <div>
-          <h3 class="text-base font-bold text-stone-800 mb-3">Neuigkeiten vom Hof</h3>
-          <div id="newsList" class="space-y-3"></div>
+        <!-- Digitale Treue-Stempel Karte (10 Stempel mit Emblem) -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-base font-extrabold text-slate-900">Deine Treue-Stempel (Ersatzteilhandel)</h3>
+            <span id="stampBadgeCount" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">0 / 10</span>
+          </div>
+          <p id="stampStatusText" class="text-xs font-semibold text-blue-900 mb-3"></p>
+
+          <!-- 10 Stempel-Felder (2 Reihen à 5) -->
+          <div id="stampGrid" class="grid grid-cols-5 gap-2.5 my-3"></div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 mt-3 space-y-1 text-xs text-slate-600">
+            <p class="font-semibold text-slate-800">1 Stempel pro Ersatzteil-Rechnung ab 100 €</p>
+            <p>Bei 10 gesammelten Stempeln: <strong class="text-amber-800">10 % Rabatt auf einen Knarrenkasten</strong> (Lohnbetrieb ausgenommen).</p>
+          </div>
         </div>
       </section>
 
-      <!-- Tab 2: Digitale Stempelkarte -->
-      <section id="section-stamps" class="hidden p-4 space-y-4">
-        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
-          <p class="text-xs text-emerald-800 font-semibold uppercase">Ihre Treuekarte</p>
-          <h3 id="customerGreeting" class="text-xl font-bold text-stone-900 mt-0.5"></h3>
-          <p id="customerNumberLabel" class="text-xs text-stone-500 mb-4"></p>
+      <!-- TAB 2: Hof-News (Lohnbetrieb) -->
+      <section id="section-news" class="hidden p-4 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900">Aktuelles & Einsatz-Infos vom Hof</h3>
+          <span class="text-xs font-semibold text-blue-900 bg-blue-50 px-2.5 py-0.5 rounded-full">Lohnbetrieb</span>
+        </div>
 
-          <div id="stampGrid" class="grid grid-cols-5 gap-2.5 my-4"></div>
+        <div id="newsList" class="space-y-3"></div>
 
-          <p id="stampStatusText" class="text-sm font-medium text-emerald-900 mt-2"></p>
-          <p class="text-xs text-stone-600 mt-1">
-            Bei 10 gesammelten Stempeln erhalten Sie Ihren Treue-Bonus im Ersatzteilhandel oder Lohnunternehmen.
-          </p>
+        <!-- Direkte Einsatz-Anfrage per WhatsApp -->
+        <div class="bg-blue-900 text-white rounded-2xl p-4 shadow-sm space-y-2.5">
+          <h4 class="font-bold text-sm">Einsatz oder Ersatzteil direkt anfragen?</h4>
+          <p class="text-xs text-blue-100">Schreiben Sie uns direkt per WhatsApp – wir melden uns schnellstmöglich zurück.</p>
+          <button type="button" onclick="inquiryViaWhatsApp()"
+            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow transition">
+            💬 Einsatz / Anfrage per WhatsApp senden
+          </button>
         </div>
       </section>
 
-      <!-- Tab 3: Admin-Verwaltung (nur für Michael Cloer) -->
-      <section id="section-admin" class="hidden p-4 space-y-6">
-        <!-- Saison-Highlight bearbeiten -->
-        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
-          <h3 class="font-bold text-stone-800">Saison-Highlight aktualisieren</h3>
-          <input id="adminHighlightTitle" type="text" placeholder="Überschrift" class="w-full p-2.5 border rounded-xl text-sm" />
-          <textarea id="adminHighlightDesc" rows="3" placeholder="Beschreibung" class="w-full p-2.5 border rounded-xl text-sm"></textarea>
-          <input id="adminHighlightPrice" type="text" placeholder="Preis / Hinweis (optional)" class="w-full p-2.5 border rounded-xl text-sm" />
-          <button onclick="saveHighlight()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-xl text-sm">
-            Highlight speichern
+      <!-- TAB 3: Chef-Bereich (Admin-Verwaltung) -->
+      <section id="section-admin" class="hidden p-4 space-y-5">
+        <div class="bg-blue-900 text-white rounded-2xl p-3.5 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Chef-Bereich</span>
+            <h3 class="font-bold text-base">Angebote, Hof-News & Stempel verwalten</h3>
+          </div>
+        </div>
+
+        <!-- Angebot der Woche bearbeiten -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+          <h4 class="font-bold text-slate-900 text-sm">1. Angebot der Woche aktualisieren</h4>
+          <input id="adminHighlightTitle" type="text" placeholder="Titel (z. B. Gülleschieber 6 Zoll, feuerverzinkt)"
+            class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm" />
+          <textarea id="adminHighlightDesc" rows="3" placeholder="Beschreibung des Angebots..."
+            class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></textarea>
+          <input id="adminHighlightPrice" type="text" placeholder="Preis (z. B. 149,00 €)"
+            class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm" />
+          <button type="button" onclick="saveHighlight()"
+            class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm">
+            Angebot der Woche speichern
           </button>
         </div>
 
-        <!-- Neue News veröffentlichen -->
-        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
-          <h3 class="font-bold text-stone-800">Neue Hof-News veröffentlichen</h3>
-          <input id="adminNewsTitle" type="text" placeholder="Titel der Nachricht" class="w-full p-2.5 border rounded-xl text-sm" />
-          <textarea id="adminNewsContent" rows="3" placeholder="Text der Nachricht..." class="w-full p-2.5 border rounded-xl text-sm"></textarea>
-          <button onclick="addNews()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 rounded-xl text-sm">
-            News veröffentlichen
+        <!-- Neue Hof-News veröffentlichen -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+          <h4 class="font-bold text-slate-900 text-sm">2. Neue Hof-News veröffentlichen</h4>
+          <input id="adminNewsTitle" type="text" placeholder="Überschrift (z. B. Quaderballenpresse einsatzbereit!)"
+            class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm" />
+          <textarea id="adminNewsContent" rows="3" placeholder="Text der Meldung..."
+            class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm"></textarea>
+          <button type="button" onclick="addNews()"
+            class="w-full bg-blue-900 hover:bg-blue-950 text-white font-bold py-2.5 rounded-xl text-sm shadow-sm">
+            Hof-News veröffentlichen
           </button>
         </div>
 
-        <!-- Kunden & Stempel verwalten -->
-        <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 space-y-3">
-          <h3 class="font-bold text-stone-800">Neuen Kunden anlegen</h3>
+        <!-- Neuen Kunden anlegen & Stempel vergeben -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+          <h4 class="font-bold text-slate-900 text-sm">3. Neuen Kunden anlegen</h4>
           <div class="grid grid-cols-2 gap-2">
-            <input id="newCustNum" type="text" placeholder="Kundennr. (z. B. 1001)" class="p-2.5 border rounded-xl text-sm" />
-            <input id="newCustPin" type="text" placeholder="PIN (z. B. 4321)" class="p-2.5 border rounded-xl text-sm" />
+            <input id="newCustNum" type="text" placeholder="Kundennr. (z. B. 1042)"
+              class="p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm" />
+            <input id="newCustPin" type="text" placeholder="PIN (z. B. 4829)"
+              class="p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm" />
           </div>
-          <input id="newCustName" type="text" placeholder="Name / Betrieb" class="w-full p-2.5 border rounded-xl text-sm" />
-          <button onclick="createCustomer()" class="w-full bg-stone-800 hover:bg-stone-900 text-white font-semibold py-2.5 rounded-xl text-sm">
+          <input id="newCustName" type="text" placeholder="Name / Betrieb (z. B. Jan · Hülsberg)"
+            class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm" />
+          <button type="button" onclick="createCustomer()"
+            class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-sm">
             Kunde anlegen
           </button>
 
-          <h4 class="font-semibold text-sm text-stone-700 pt-3">Kundenliste & Stempel vergeben</h4>
+          <h4 class="font-bold text-sm text-slate-800 pt-3 border-t border-slate-100">Kundenliste & Treue-Stempel vergeben</h4>
           <div id="adminCustomerList" class="space-y-2"></div>
         </div>
       </section>
@@ -144,33 +275,70 @@
   <script>
     const SUPABASE_URL = 'https://kafxfwpjdsqbumdizosh.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_WVfjWc-ehhP5l8OBQKoT8g_CajpeCcb';
+    const WHATSAPP_PHONE = '491739548213';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
+    let currentHighlight = { title: 'Aktuelles Hof-Angebot', price_info: '' };
+    let orderQty = 1;
+    let deliveryMode = 'Abholung ab Hof';
+
+    // Kleines Stempel-SVG für die 10 Stempelfelder
+    function getStampIconSvg(filled) {
+      const strokeColor = filled ? '#ffffff' : '#cbd5e1';
+      const accentColor = filled ? '#fde68a' : '#e2e8f0';
+      return `
+        <svg viewBox="0 0 64 64" class="w-9 h-9">
+          <circle cx="32" cy="32" r="28" fill="none" stroke="${strokeColor}" stroke-width="2.5"/>
+          <circle cx="22" cy="22" r="3.5" fill="${accentColor}"/>
+          <rect x="18" y="27" width="8" height="14" rx="2" fill="${strokeColor}"/>
+          <circle cx="42" cy="22" r="3.5" fill="${accentColor}"/>
+          <rect x="38" y="27" width="8" height="14" rx="2" fill="${strokeColor}"/>
+          <path d="M18 46 Q32 52 46 46" fill="none" stroke="${accentColor}" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+    }
 
     async function handleLogin(e) {
       e.preventDefault();
       const num = document.getElementById('loginCustomerNumber').value.trim();
       const pin = document.getElementById('loginPin').value.trim();
       const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginSubmitBtn');
+
       errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Wird geprüft...';
 
-      const { data, error } = await db
-        .from('customers')
-        .select('*')
-        .eq('customer_number', num)
-        .eq('pin_code', pin)
-        .maybeSingle();
+      try {
+        const { data, error } = await db
+          .from('customers')
+          .select('*')
+          .eq('customer_number', num)
+          .eq('pin_code', pin)
+          .maybeSingle();
 
-      if (error || !data) {
-        errEl.textContent = 'Kundennummer oder PIN stimmt nicht. Bitte prüfen.';
+        if (error) {
+          errEl.innerHTML = `<strong>Datenbank-Hinweis:</strong> ${error.message} (Code: ${error.code || 'unbekannt'})`;
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        if (!data) {
+          errEl.textContent = 'Kundennummer oder PIN stimmt nicht. Bitte Groß-/Kleinschreibung prüfen.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        currentUser = data;
+        localStorage.setItem('lu_cloer_user', JSON.stringify(data));
+        await openApp();
+      } catch (err) {
+        errEl.textContent = 'Verbindungsfehler zur Datenbank: ' + err.message;
         errEl.classList.remove('hidden');
-        return;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Anmelden';
       }
-
-      currentUser = data;
-      localStorage.setItem('lu_cloer_user', JSON.stringify(data));
-      openApp();
     }
 
     function logout() {
@@ -178,6 +346,7 @@
       localStorage.removeItem('lu_cloer_user');
       document.getElementById('mainView').classList.add('hidden');
       document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('userBadge').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
     }
 
@@ -186,75 +355,152 @@
       document.getElementById('mainView').classList.remove('hidden');
       document.getElementById('logoutBtn').classList.remove('hidden');
 
+      const badge = document.getElementById('userBadge');
+      badge.classList.remove('hidden');
+      document.getElementById('userBadgeText').textContent = `Moin ${currentUser.name}! (Kunde: ${currentUser.customer_number})`;
+
+      const nav = document.getElementById('mainNav');
       if (currentUser.is_admin) {
         document.getElementById('tab-admin').classList.remove('hidden');
+        nav.classList.remove('grid-cols-2');
+        nav.classList.add('grid-cols-3');
       } else {
         document.getElementById('tab-admin').classList.add('hidden');
+        nav.classList.remove('grid-cols-3');
+        nav.classList.add('grid-cols-2');
       }
 
       renderStamps();
+      updateOrderSummary();
       await loadHomeData();
       if (currentUser.is_admin) await loadAdminCustomers();
     }
 
     function switchTab(tab) {
-      ['home', 'stamps', 'admin'].forEach(t => {
+      ['offers', 'news', 'admin'].forEach(t => {
         document.getElementById('section-' + t).classList.add('hidden');
         const btn = document.getElementById('tab-' + t);
-        btn.classList.remove('border-emerald-700', 'text-emerald-800', 'font-semibold');
-        btn.classList.add('border-transparent', 'text-stone-600');
+        btn.classList.remove('bg-blue-900', 'text-white', 'font-bold', 'shadow-sm');
+        btn.classList.add('bg-slate-100', 'text-slate-700', 'font-semibold');
       });
       document.getElementById('section-' + tab).classList.remove('hidden');
       const active = document.getElementById('tab-' + tab);
-      active.classList.add('border-emerald-700', 'text-emerald-800', 'font-semibold');
-      active.classList.remove('border-transparent', 'text-stone-600');
+      active.classList.add('bg-blue-900', 'text-white', 'font-bold', 'shadow-sm');
+      active.classList.remove('bg-slate-100', 'text-slate-700', 'font-semibold');
+    }
+
+    function parseEuroPrice(priceStr) {
+      if (!priceStr) return null;
+      const cleaned = priceStr.replace(/[^\d,\.]/g, '').replace(',', '.');
+      const val = parseFloat(cleaned);
+      return isNaN(val) ? null : val;
+    }
+
+    function changeOrderQty(delta) {
+      orderQty = Math.max(1, Math.min(99, orderQty + delta));
+      document.getElementById('orderQty').textContent = orderQty;
+      updateOrderSummary();
+    }
+
+    function setDeliveryMode(mode) {
+      deliveryMode = mode;
+      const pickupBtn = document.getElementById('deliveryPickupBtn');
+      const shipBtn = document.getElementById('deliveryShippingBtn');
+      if (mode === 'Abholung ab Hof') {
+        pickupBtn.className = 'py-2 px-2 rounded-xl text-xs font-bold border-2 border-blue-900 bg-blue-50 text-blue-900';
+        pickupBtn.textContent = '✓ Abholung ab Hof';
+        shipBtn.className = 'py-2 px-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-600';
+        shipBtn.textContent = 'Bitte mit Versand';
+      } else {
+        shipBtn.className = 'py-2 px-2 rounded-xl text-xs font-bold border-2 border-blue-900 bg-blue-50 text-blue-900';
+        shipBtn.textContent = '✓ Bitte mit Versand';
+        pickupBtn.className = 'py-2 px-2 rounded-xl text-xs font-semibold border border-slate-300 bg-white text-slate-600';
+        pickupBtn.textContent = 'Abholung ab Hof';
+      }
+      updateOrderSummary();
+    }
+
+    function updateOrderSummary() {
+      const unitPrice = parseEuroPrice(currentHighlight.price_info);
+      const totalBox = document.getElementById('orderTotalBox');
+      if (unitPrice !== null) {
+        const total = (unitPrice * orderQty).toFixed(2).replace('.', ',');
+        totalBox.innerHTML = `Gesamtsumme: <strong class="text-slate-900">${total} €</strong>`;
+      } else {
+        totalBox.textContent = '';
+      }
+      document.getElementById('whatsappBtnLabel').textContent =
+        `Per WhatsApp bestellen (${orderQty} Stück, ${deliveryMode})`;
+    }
+
+    function orderViaWhatsApp() {
+      const custInfo = currentUser ? `${currentUser.name} (Kundennr. ${currentUser.customer_number})` : 'Kunde';
+      const text = `Moin Team Cloer,\nich möchte gerne über die Kunden-App bestellen:\n\n• Artikel: ${currentHighlight.title}\n• Menge: ${orderQty} Stück\n• Wunsch: ${deliveryMode}\n• Kunde: ${custInfo}`;
+      window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function inquiryViaWhatsApp() {
+      const custInfo = currentUser ? `${currentUser.name} (Kundennr. ${currentUser.customer_number})` : 'Kunde';
+      const text = `Moin Team Cloer,\nich habe eine Anfrage über eure Kunden-App (Lohnbetrieb / Ersatzteile).\n\nKunde: ${custInfo}`;
+      window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     function renderStamps() {
-      document.getElementById('customerGreeting').textContent = currentUser.name;
-      document.getElementById('customerNumberLabel').textContent = 'Kundennummer: ' + currentUser.customer_number;
       const stamps = Math.min(10, Math.max(0, currentUser.stamps || 0));
+      document.getElementById('stampBadgeCount').textContent = `${stamps} / 10`;
       const grid = document.getElementById('stampGrid');
       grid.innerHTML = '';
       for (let i = 1; i <= 10; i++) {
         const filled = i <= stamps;
         grid.innerHTML += `
-          <div class="aspect-square rounded-xl flex items-center justify-center font-bold text-sm border-2 ${
-            filled ? 'bg-emerald-700 border-emerald-800 text-white shadow-sm' : 'bg-white border-dashed border-emerald-300 text-emerald-400'
+          <div class="aspect-square rounded-2xl flex flex-col items-center justify-center border-2 transition ${
+            filled
+              ? 'bg-gradient-to-br from-amber-500 to-amber-600 border-amber-700 text-white shadow-sm'
+              : 'bg-slate-50 border-dashed border-slate-300 text-slate-400'
           }">
-            ${filled ? '✓' : i}
+            ${getStampIconSvg(filled)}
+            <span class="text-[10px] font-bold leading-none mt-0.5">${filled ? 'Stempel ' + i : i}</span>
           </div>`;
       }
       document.getElementById('stampStatusText').textContent =
         stamps >= 10
-          ? 'Glückwunsch! Ihre Stempelkarte ist voll – Prämie beim nächsten Besuch einlösen!'
+          ? 'Glückwunsch! Ihre Stempelkarte ist voll – 10 % Rabatt beim nächsten Besuch einlösen!'
           : `Aktueller Stand: ${stamps} von 10 Stempeln gesammelt.`;
     }
 
     async function loadHomeData() {
       const { data: hl } = await db.from('seasonal_highlight').select('*').eq('id', 1).maybeSingle();
       if (hl) {
+        currentHighlight = hl;
         document.getElementById('highlightTitle').textContent = hl.title;
         document.getElementById('highlightDesc').textContent = hl.description;
-        document.getElementById('highlightPrice').textContent = hl.price_info || '';
+        document.getElementById('highlightPriceTag').textContent = hl.price_info || 'Auf Anfrage';
         document.getElementById('adminHighlightTitle').value = hl.title;
         document.getElementById('adminHighlightDesc').value = hl.description;
         document.getElementById('adminHighlightPrice').value = hl.price_info || '';
+        updateOrderSummary();
+      } else {
+        document.getElementById('highlightTitle').textContent = 'Aktuelles Hof-Angebot';
+        document.getElementById('highlightDesc').textContent = 'Neue Angebote aus unserem Ersatzteilhandel folgen in Kürze.';
       }
 
       const { data: news } = await db.from('news_posts').select('*').order('created_at', { ascending: false });
       const list = document.getElementById('newsList');
       list.innerHTML = '';
-      (news || []).forEach(item => {
+      if (!news || news.length === 0) {
+        list.innerHTML = '<p class="text-sm text-slate-500 bg-white p-4 rounded-2xl border border-slate-200">Aktuell keine neuen Hof-Meldungen vorhanden.</p>';
+        return;
+      }
+      news.forEach(item => {
         const dateStr = new Date(item.created_at).toLocaleDateString('de-DE');
         list.innerHTML += `
-          <article class="bg-stone-50 border border-stone-200 rounded-2xl p-4">
-            <div class="flex justify-between items-center text-xs text-stone-400 mb-1">
-              <span>LU Cloer Info</span>
+          <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex justify-between items-center text-xs text-slate-400 mb-1">
+              <span class="font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">LU Cloer Aktuell</span>
               <span>${dateStr}</span>
             </div>
-            <h4 class="font-bold text-stone-900">${item.title}</h4>
-            <p class="text-sm text-stone-700 mt-1 whitespace-pre-line">${item.content}</p>
+            <h4 class="font-bold text-slate-900 mt-1">${item.title}</h4>
+            <p class="text-sm text-slate-700 mt-1 whitespace-pre-line leading-relaxed">${item.content}</p>
           </article>`;
       });
     }
@@ -263,20 +509,28 @@
       const title = document.getElementById('adminHighlightTitle').value.trim();
       const description = document.getElementById('adminHighlightDesc').value.trim();
       const price_info = document.getElementById('adminHighlightPrice').value.trim();
-      if (!title || !description) return alert('Bitte Überschrift und Beschreibung ausfüllen.');
-      await db.from('seasonal_highlight').upsert({ id: 1, title, description, price_info, updated_at: new Date().toISOString() });
-      alert('Saison-Highlight gespeichert!');
+      if (!title || !description) return alert('Bitte Titel und Beschreibung ausfüllen.');
+      const { error } = await db.from('seasonal_highlight').upsert({
+        id: 1,
+        title,
+        description,
+        price_info,
+        updated_at: new Date().toISOString()
+      });
+      if (error) return alert('Fehler beim Speichern: ' + error.message);
+      alert('Angebot der Woche gespeichert!');
       await loadHomeData();
     }
 
     async function addNews() {
       const title = document.getElementById('adminNewsTitle').value.trim();
       const content = document.getElementById('adminNewsContent').value.trim();
-      if (!title || !content) return alert('Bitte Titel und Text eingeben.');
-      await db.from('news_posts').insert({ title, content });
+      if (!title || !content) return alert('Bitte Überschrift und Text eingeben.');
+      const { error } = await db.from('news_posts').insert({ title, content });
+      if (error) return alert('Fehler beim Veröffentlichen: ' + error.message);
       document.getElementById('adminNewsTitle').value = '';
       document.getElementById('adminNewsContent').value = '';
-      alert('Neuigkeit veröffentlicht!');
+      alert('Hof-News veröffentlicht!');
       await loadHomeData();
     }
 
@@ -286,7 +540,7 @@
       const name = document.getElementById('newCustName').value.trim();
       if (!customer_number || !pin_code || !name) return alert('Bitte Kundennummer, PIN und Name eingeben.');
       const { error } = await db.from('customers').insert({ customer_number, pin_code, name, stamps: 0 });
-      if (error) return alert('Fehler: Kundennummer existiert evtl. schon.');
+      if (error) return alert('Fehler: ' + error.message);
       document.getElementById('newCustNum').value = '';
       document.getElementById('newCustPin').value = '';
       document.getElementById('newCustName').value = '';
@@ -295,7 +549,8 @@
 
     async function changeStamps(id, newCount) {
       const clamped = Math.min(10, Math.max(0, newCount));
-      await db.from('customers').update({ stamps: clamped }).eq('id', id);
+      const { error } = await db.from('customers').update({ stamps: clamped }).eq('id', id);
+      if (error) return alert('Fehler beim Aktualisieren: ' + error.message);
       if (currentUser.id === id) {
         currentUser.stamps = clamped;
         renderStamps();
@@ -304,20 +559,24 @@
     }
 
     async function loadAdminCustomers() {
-      const { data } = await db.from('customers').select('*').order('customer_number', { ascending: true });
+      const { data, error } = await db.from('customers').select('*').order('customer_number', { ascending: true });
       const container = document.getElementById('adminCustomerList');
+      if (error) {
+        container.innerHTML = `<p class="text-xs text-red-600">Fehler beim Laden: ${error.message}</p>`;
+        return;
+      }
       container.innerHTML = '';
       (data || []).forEach(c => {
         container.innerHTML += `
-          <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-stone-200 text-sm">
+          <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-sm">
             <div>
-              <div class="font-semibold">${c.name} <span class="text-xs text-stone-400">(#${c.customer_number})</span></div>
-              <div class="text-xs text-stone-500">PIN: ${c.pin_code} · Stempel: <strong>${c.stamps}/10</strong></div>
+              <div class="font-bold text-slate-900">${c.name} <span class="text-xs font-normal text-slate-500">(#${c.customer_number})</span></div>
+              <div class="text-xs text-slate-600">PIN: ${c.pin_code} · Stempel: <strong class="text-amber-800">${c.stamps}/10</strong></div>
             </div>
             <div class="flex items-center gap-1.5">
-              <button onclick="changeStamps('${c.id}', ${c.stamps - 1})" class="px-2.5 py-1 bg-stone-200 rounded-lg font-bold">-1</button>
-              <button onclick="changeStamps('${c.id}', ${c.stamps + 1})" class="px-2.5 py-1 bg-emerald-700 text-white rounded-lg font-bold">+1</button>
-              <button onclick="changeStamps('${c.id}', 0)" class="px-2 py-1 bg-amber-100 text-amber-900 rounded-lg text-xs">Reset</button>
+              <button type="button" onclick="changeStamps('${c.id}', ${c.stamps - 1})" class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg font-bold text-slate-700">-1</button>
+              <button type="button" onclick="changeStamps('${c.id}', ${c.stamps + 1})" class="px-2.5 py-1 bg-blue-900 text-white rounded-lg font-bold">+1 Stempel</button>
+              <button type="button" onclick="changeStamps('${c.id}', 0)" class="px-2 py-1 bg-amber-100 text-amber-900 rounded-lg text-xs font-semibold">Reset</button>
             </div>
           </div>`;
       });
@@ -326,11 +585,15 @@
     window.addEventListener('DOMContentLoaded', async () => {
       const saved = localStorage.getItem('lu_cloer_user');
       if (saved) {
-        const parsed = JSON.parse(saved);
-        const { data } = await db.from('customers').select('*').eq('id', parsed.id).maybeSingle();
-        if (data) {
-          currentUser = data;
-          openApp();
+        try {
+          const parsed = JSON.parse(saved);
+          const { data } = await db.from('customers').select('*').eq('id', parsed.id).maybeSingle();
+          if (data) {
+            currentUser = data;
+            await openApp();
+          }
+        } catch (e) {
+          localStorage.removeItem('lu_cloer_user');
         }
       }
     });
