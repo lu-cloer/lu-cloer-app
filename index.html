@@ -4,11 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Lohnunternehmen Cloer – Kunden-App</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <meta name="theme-color" content="#2b4c7e" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     body { font-family: 'Inter', sans-serif; }
     .font-display { font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.01em; }
@@ -67,7 +71,6 @@
         <img src="logo.png" alt="LU Cloer" class="w-12 h-12 rounded-full object-cover border border-slate-300 bg-white shrink-0" />
       </div>
 
-      <!-- Status-Zeile nach Login -->
       <div id="userStatusBar" class="hidden mt-2 flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
         <div class="flex items-center gap-1.5 font-semibold text-slate-700 truncate">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
@@ -88,7 +91,6 @@
           <p class="text-xs text-slate-500">Angebote, Hof-News & digitale Treue-Stempelkarte</p>
         </div>
 
-        <!-- Umschalter: Anmelden vs. Neu registrieren -->
         <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-4">
           <button type="button" id="authModeLoginBtn" onclick="switchAuthMode('login')"
             class="py-2 rounded-lg text-xs font-bold cloer-blue text-white shadow-xs transition">
@@ -100,7 +102,6 @@
           </button>
         </div>
 
-        <!-- FORMULAR A: ANMELDEN -->
         <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Kundennummer oder Handynummer</label>
@@ -121,8 +122,7 @@
           </button>
         </form>
 
-        <!-- FORMULAR B: SCHNELL-REGISTRIERUNG (SOFORT FREIGESCHALTET) -->
-        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3">
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-2.5">
           <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-2.5 text-[11px] text-slate-600 leading-relaxed">
             Einfach kurz eintragen und <strong>sofort loslegen</strong> – Ihre Kundennummer aus unserem Betrieb hinterlegen wir im Nachgang automatisch.
           </div>
@@ -157,6 +157,12 @@
               class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm" />
           </div>
 
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Empfohlen von (Name / Kundennr. – optional)</label>
+            <input id="regReferredBy" type="text" placeholder="Falls ein Kollege dich empfohlen hat"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm" />
+          </div>
+
           <div id="registerError" class="hidden text-xs bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl"></div>
 
           <button type="submit" id="registerSubmitBtn"
@@ -173,6 +179,20 @@
 
     <!-- HAUPTBEREICH NACH ANMELDUNG -->
     <main id="mainView" class="hidden flex-1 flex flex-col">
+      <!-- App-Icon & Push Hinweis-Leiste -->
+      <div id="installPushBar" class="mx-3 mt-2.5 bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px] shadow-2xs">
+        <div class="text-slate-700 leading-snug">
+          📲 <strong>Als App speichern:</strong> Im Browser auf <em>„Zum Home-Bildschirm“</em> tippen.
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="enablePushBtn" onclick="requestPushPermission()"
+            class="cloer-blue text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
+            🔔 Ping an
+          </button>
+          <button type="button" onclick="dismissInstallBar()" class="text-slate-400 hover:text-slate-700 font-bold px-1">✕</button>
+        </div>
+      </div>
+
       <!-- Obere Schnell-Umschaltung -->
       <div class="grid grid-cols-2 gap-2 px-3 pt-2.5 pb-1">
         <button onclick="switchTab('offers')" id="topTab-offers"
@@ -187,7 +207,6 @@
 
       <!-- TAB 1: ANGEBOTE & TREUE-STEMPEL -->
       <section id="section-offers" class="p-3 space-y-3.5">
-        <!-- Angebot der Woche -->
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
           <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">
             ANGEBOT DER WOCHE — Ersatzteilhandel
@@ -204,7 +223,6 @@
 
           <p id="highlightDesc" class="text-sm text-slate-600 leading-relaxed"></p>
 
-          <!-- Preis & optionaler Streichpreis -->
           <div class="flex items-baseline gap-2.5 pt-0.5">
             <span id="highlightPriceTag" class="inline-block bg-amber-600 text-white font-display text-2xl font-extrabold px-3 py-0.5 rounded-xl shadow-2xs">
               Auf Anfrage
@@ -213,7 +231,6 @@
           </div>
           <div class="text-[11px] text-slate-500">Abholung ab Hof Bösel oder zzgl. Versandkosten</div>
 
-          <!-- Menge & Gesamtsumme -->
           <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
             <div class="flex items-center gap-2">
               <span class="text-xs font-semibold text-slate-700">Menge:</span>
@@ -224,7 +241,6 @@
             <div id="orderTotalBox" class="text-xs font-semibold text-slate-700"></div>
           </div>
 
-          <!-- Abholung vs. Versand -->
           <div class="grid grid-cols-2 gap-2">
             <button type="button" id="deliveryPickupBtn" onclick="setDeliveryMode('Abholung ab Hof')"
               class="py-2 px-2 rounded-xl text-xs font-bold border-2 cloer-blue-border cloer-blue-soft cloer-blue-text">
@@ -236,7 +252,6 @@
             </button>
           </div>
 
-          <!-- WhatsApp Bestell-Button -->
           <button type="button" onclick="orderViaWhatsApp()"
             class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl shadow-sm flex items-center justify-center gap-2 text-xs sm:text-sm transition">
             <span>💬</span>
@@ -251,7 +266,6 @@
             <span id="stampBadgeCount" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">0 / 10</span>
           </div>
 
-          <!-- 10 runde Stempel mit Logo -->
           <div id="stampGrid" class="grid grid-cols-5 gap-2.5 my-3"></div>
 
           <p class="text-[11px] text-slate-600 leading-relaxed">
@@ -259,7 +273,6 @@
             <strong id="rewardDisplayText" class="text-slate-900">10% Rabatt auf einen Knarrenkasten! (Lohnbetrieb ausgenommen)</strong>
           </p>
 
-          <!-- Kollegen empfehlen Button -->
           <button type="button" onclick="referColleagueViaWhatsApp()"
             class="mt-3 w-full py-2 px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 cloer-blue-text font-bold text-xs flex items-center justify-center gap-1.5 transition">
             <span>👥</span>
@@ -274,12 +287,13 @@
 
       <!-- TAB 2: HOF-NEWS (LOHNBETRIEB) -->
       <section id="section-news" class="hidden p-3 space-y-3.5">
-        <div id="newsList" class="space-y-3"></div>
+        <div id="fleetNewsList" class="space-y-3"></div>
+        <div id="capacityNewsList" class="space-y-3"></div>
 
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
-          <h4 class="font-display text-lg font-extrabold text-slate-900">Einsatz oder Kapazitäten direkt anfragen</h4>
+          <h4 class="font-display text-lg font-extrabold text-slate-900">Einsatz oder Termin direkt anfragen</h4>
           <p class="text-xs text-slate-600">Schreiben Sie uns direkt per WhatsApp für Termine im Lohnbetrieb.</p>
-          <button type="button" onclick="inquiryViaWhatsApp()"
+          <button type="button" onclick="inquiryViaWhatsApp('allgemeine Einsatz-Anfrage')"
             class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition">
             💬 Einsatz per WhatsApp anfragen
           </button>
@@ -311,45 +325,127 @@
         </div>
       </section>
 
-      <!-- TAB 4: CHEF-MODUS -->
+      <!-- TAB 4: CHEF-BEREICH (ZWEIGETEILT IN 2 REITER NEBENEINANDER!) -->
       <section id="section-admin" class="hidden p-3 space-y-3.5">
-        <div class="flex items-center justify-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-700 py-1">
+        <div class="flex items-center justify-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-700 py-0.5">
           <span>🔒</span>
           <span>CHEF-BEREICH</span>
         </div>
 
-        <!-- Zwei getrennte Bereiche -->
+        <!-- Zwei klare Reiter nebeneinander -->
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="switchAdminSubTab('parts')" id="adminSubBtn-parts"
+          <button type="button" onclick="switchAdminSubTab('content')" id="adminSubBtn-content"
             class="py-2.5 px-2 rounded-xl text-xs font-bold cloer-blue text-white shadow-sm transition">
-            Ersatzteilhandel & Stempel
+            Neues Angebot / News
           </button>
-          <button type="button" onclick="switchAdminSubTab('contracting')" id="adminSubBtn-contracting"
+          <button type="button" onclick="switchAdminSubTab('customers')" id="adminSubBtn-customers"
             class="py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 transition">
-            Lohnbetrieb (Hof-News)
+            Stempel & Kunden
           </button>
         </div>
 
-        <!-- BEREICH A: ERSATZTEILHANDEL -->
-        <div id="adminSub-parts" class="space-y-3.5">
-          <!-- Hinweis auf neue Selbst-Registrierungen ohne Kundennummer -->
-          <div id="pendingCustomersAlert" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs text-amber-950 flex items-center justify-between gap-2">
-            <div>
-              <strong id="pendingCustomersCountText">Neue Registrierungen</strong>
-              <div class="text-[11px] text-amber-800">Kundennummer aus der Buchführung nachtragen</div>
+        <!-- REITER 1: ANGEBOTE & HOF-NEWS ERSTELLEN / VERWALTEN -->
+        <div id="adminSub-content" class="space-y-3.5">
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display text-xl font-extrabold text-slate-900" id="composerHeading">Neues Angebot / Hof-News</h4>
+              <button type="button" id="composerCancelBtn" onclick="resetComposer()" class="hidden text-xs text-red-600 font-bold underline">
+                Abbrechen
+              </button>
             </div>
-            <button type="button" onclick="filterPendingCustomersOnly()"
-              class="bg-amber-600 text-white font-bold px-3 py-1.5 rounded-lg text-xs shrink-0">
-              Anzeigen
+            <input type="hidden" id="composerEditId" value="" />
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kategorie auswählen</label>
+              <select id="composerCategory" onchange="onComposerCategoryChange()"
+                class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-900">
+                <option value="offer">🏷️ Ersatzteil-Angebot (Angebot der Woche)</option>
+                <option value="fleet">🚜 Lohnbetrieb: Neu im Fuhrpark</option>
+                <option value="capacity">📅 Lohnbetrieb: Freie Kapazitäten</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Titel</label>
+              <input id="composerTitle" type="text" placeholder="z. B. Gülleschieber 6 Zoll, feuerverzinkt"
+                class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
+            </div>
+
+            <div id="composerPriceGroup" class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Preis</label>
+                <input id="composerPrice" type="text" placeholder="z. B. 149,00 €"
+                  class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Streichpreis (optional)</label>
+                <input id="composerOldPrice" type="text" placeholder="z. B. 195 €"
+                  class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
+              </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+              <label class="block text-xs font-bold text-slate-700">📷 Foto auswählen / ändern</label>
+              <input id="composerFile" type="file" accept="image/*" onchange="previewComposerImage(event)"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800" />
+              <div id="composerPreviewWrap" class="hidden flex items-center justify-between gap-2 pt-1">
+                <img id="composerPreview" src="" class="h-14 w-20 object-cover rounded-lg border border-slate-300" />
+                <button type="button" onclick="clearComposerImage()" class="text-xs text-red-600 font-semibold underline">
+                  Bild entfernen
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Beschreibung</label>
+              <textarea id="composerDesc" rows="3" placeholder="Solide Ausführung, feuerverzinkt. Direkt ab Hof..."
+                class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm"></textarea>
+            </div>
+
+            <button type="button" id="composerSubmitBtn" onclick="publishFromComposer()"
+              class="w-full cloer-blue cloer-blue-hover text-white font-bold py-3 rounded-xl text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+              <span>🚀</span>
+              <span>Veröffentlichen & Push-Nachricht senden</span>
             </button>
           </div>
 
-          <!-- 1. Kunden auswählen, Stempel vergeben & Kundennummer nachtragen -->
+          <!-- Laufende Einträge bearbeiten & löschen -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
+            <h4 class="font-display text-lg font-extrabold text-slate-900">Laufende Einträge bearbeiten oder löschen</h4>
+
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase text-amber-800">Angebot der Woche</span>
+                <div id="manageOfferTitle" class="font-bold text-slate-800 truncate">—</div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button type="button" onclick="loadOfferIntoComposer()" class="cloer-blue-text font-bold underline">Bearbeiten</button>
+                <button type="button" onclick="clearOffer()" class="text-red-600 font-bold">Löschen</button>
+              </div>
+            </div>
+
+            <div id="adminNewsManageList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- REITER 2: STEMPEL VERGEBEN, KUNDEN BEARBEITEN & PRÄMIENTEXT -->
+        <div id="adminSub-customers" class="hidden space-y-3.5">
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
             <div class="flex items-center justify-between">
               <h4 class="font-display text-lg font-extrabold text-slate-900">Treue-Stempel & Kunden verwalten</h4>
               <button type="button" onclick="resetCustomerFilter()" id="resetFilterBtn" class="hidden text-[11px] cloer-blue-text font-bold underline">
                 Alle zeigen
+              </button>
+            </div>
+
+            <div id="pendingCustomersAlert" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-xs text-amber-950 flex items-center justify-between gap-2">
+              <div>
+                <strong id="pendingCustomersCountText">Neue Registrierungen</strong>
+                <div class="text-[11px] text-amber-800">Kundennummer nachtragen</div>
+              </div>
+              <button type="button" onclick="filterPendingCustomersOnly()"
+                class="bg-amber-600 text-white font-bold px-2.5 py-1 rounded-lg text-xs shrink-0">
+                Filtern
               </button>
             </div>
 
@@ -363,18 +459,17 @@
               </select>
             </div>
 
-            <!-- Ausgewählte Kundenkarte -->
             <div id="selectedCustomerCard" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div id="selCustTitle" class="font-extrabold text-slate-900 text-sm"></div>
                   <div id="selCustSub" class="text-xs text-slate-600 mt-0.5"></div>
                   <div id="selCustAddress" class="text-[11px] text-slate-500 mt-0.5"></div>
+                  <div id="selCustRef" class="hidden text-[11px] font-bold text-emerald-700 mt-0.5"></div>
                 </div>
                 <span id="selCustStampBadge" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full shrink-0"></span>
               </div>
 
-              <!-- Stempel Buttons -->
               <div class="grid grid-cols-3 gap-2">
                 <button type="button" onclick="adjustSelectedCustomerStamps(-1)"
                   class="py-2 bg-white border border-slate-300 rounded-xl font-bold text-xs text-slate-700">
@@ -390,8 +485,7 @@
                 </button>
               </div>
 
-              <!-- Kundendaten & Lohnbetriebs-Kundennummer bearbeiten -->
-              <details id="editCustomerDetails" class="pt-2 border-t border-slate-200" open>
+              <details class="pt-2 border-t border-slate-200">
                 <summary class="text-xs font-bold cloer-blue-text cursor-pointer select-none">
                   ✏️ Kundennummer & Kundendaten bearbeiten
                 </summary>
@@ -424,15 +518,20 @@
                     <label class="block text-[11px] font-semibold text-slate-600">PIN</label>
                     <input id="editCustPin" type="text" class="w-full p-2 bg-white border border-slate-300 rounded-lg text-xs" />
                   </div>
-                  <button type="button" onclick="saveEditedCustomer()"
-                    class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-lg text-xs">
-                    Kundendaten & Kundennummer speichern
-                  </button>
+                  <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="saveEditedCustomer()"
+                      class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 rounded-lg text-xs">
+                      Speichern
+                    </button>
+                    <button type="button" onclick="deleteSelectedCustomer()"
+                      class="px-3 bg-red-100 hover:bg-red-200 text-red-700 font-bold py-2 rounded-lg text-xs">
+                      Löschen
+                    </button>
+                  </div>
                 </div>
               </details>
             </div>
 
-            <!-- Neuen Kunden direkt im Chef-Bereich anlegen -->
             <details class="pt-2 border-t border-slate-100">
               <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none">
                 ➕ Neuen Kunden selbst anlegen
@@ -462,91 +561,15 @@
             </details>
           </div>
 
-          <!-- 2. Angebot der Woche (mit Foto & Streichpreis) -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
-            <h4 class="font-display text-lg font-extrabold text-slate-900">Angebot der Woche (Ersatzteilhandel)</h4>
-            <input id="adminHighlightTitle" type="text" placeholder="Titel (z. B. Gülleschieber 6 Zoll, feuerverzinkt)"
-              class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
-            <div class="grid grid-cols-2 gap-2">
-              <input id="adminHighlightPrice" type="text" placeholder="Angebotspreis (z. B. 149,00 €)"
-                class="p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
-              <input id="adminHighlightOldPrice" type="text" placeholder="Streichpreis (z. B. 195 €)"
-                class="p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
-            </div>
-
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
-              <label class="block text-xs font-semibold text-slate-700">📷 Foto zum Angebot auswählen:</label>
-              <input id="adminHighlightFile" type="file" accept="image/*" onchange="previewAdminImage(event, 'highlight')"
-                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800" />
-              <div id="adminHighlightPreviewWrap" class="hidden flex items-center justify-between gap-2 pt-1">
-                <img id="adminHighlightPreview" src="" class="h-14 w-20 object-cover rounded-lg border border-slate-300" />
-                <button type="button" onclick="clearAdminImage('highlight')" class="text-xs text-red-600 font-semibold underline">
-                  Bild entfernen
-                </button>
-              </div>
-            </div>
-
-            <textarea id="adminHighlightDesc" rows="2" placeholder="Beschreibung des Angebots..."
-              class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm"></textarea>
-
-            <button type="button" onclick="saveHighlight()"
-              class="w-full cloer-blue cloer-blue-hover text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-sm">
-              Angebot veröffentlichen
-            </button>
-          </div>
-
-          <!-- 3. Belohnung bei 10 Stempeln ändern + QR-Code anzeigen -->
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
-            <div>
-              <h4 class="font-display text-lg font-extrabold text-slate-900">Belohnung bei 10 Stempeln anpassen</h4>
-              <input id="adminRewardText" type="text" placeholder="z. B. 10% Rabatt auf einen Knarrenkasten! (Lohnbetrieb ausgenommen)"
-                class="mt-1.5 w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
-              <button type="button" onclick="saveRewardText()"
-                class="mt-2 w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-xl text-xs sm:text-sm">
-                Prämien-Text speichern
-              </button>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 text-center space-y-2">
-              <div class="text-xs font-bold text-slate-700">📲 QR-Code für Flyer, Rechnungen & Theke</div>
-              <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://lu-cloer.de"
-                alt="QR Code lu-cloer.de" class="mx-auto w-36 h-36 border border-slate-200 rounded-xl p-1.5 bg-white" />
-              <p class="text-[11px] text-slate-500">Führt direkt zu <strong>https://lu-cloer.de</strong> (zum Speichern Bild gedrückt halten / Rechtsklick)</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- BEREICH B: LOHNBETRIEB (HOF-NEWS) -->
-        <div id="adminSub-contracting" class="hidden space-y-3.5">
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
-            <h4 class="font-display text-lg font-extrabold text-slate-900">Neue Hof-News veröffentlichen (Lohnbetrieb)</h4>
-            <input id="adminNewsTitle" type="text" placeholder="Überschrift (z. B. Quaderballenpresse einsatzbereit!)"
-              class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
-
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
-              <label class="block text-xs font-semibold text-slate-700">📷 Foto zur Einsatz-Meldung (optional):</label>
-              <input id="adminNewsFile" type="file" accept="image/*" onchange="previewAdminImage(event, 'news')"
-                class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-800" />
-              <div id="adminNewsPreviewWrap" class="hidden flex items-center justify-between gap-2 pt-1">
-                <img id="adminNewsPreview" src="" class="h-14 w-20 object-cover rounded-lg border border-slate-300" />
-                <button type="button" onclick="clearAdminImage('news')" class="text-xs text-red-600 font-semibold underline">
-                  Bild entfernen
-                </button>
-              </div>
-            </div>
-
-            <textarea id="adminNewsContent" rows="3" placeholder="Text der Meldung..."
-              class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm"></textarea>
-
-            <button type="button" onclick="addNews()"
-              class="w-full cloer-blue cloer-blue-hover text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-sm">
-              Hof-News veröffentlichen
-            </button>
-          </div>
-
+          <!-- Prämien-Text bei 10 Stempeln anpassen -->
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
-            <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500">Veröffentlichte Hof-News</h4>
-            <div id="adminNewsManageList" class="space-y-2"></div>
+            <h4 class="font-display text-lg font-extrabold text-slate-900">Belohnung bei 10 Stempeln anpassen</h4>
+            <input id="adminRewardText" type="text" placeholder="z. B. 10% Rabatt auf einen Knarrenkasten! (Lohnbetrieb ausgenommen)"
+              class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
+            <button type="button" onclick="saveRewardText()"
+              class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-xl text-xs sm:text-sm">
+              Prämien-Text speichern
+            </button>
           </div>
         </div>
       </section>
@@ -568,9 +591,9 @@
         <button type="button" onclick="switchTab('code')" id="botTab-code"
           class="flex flex-col items-center justify-center py-1 rounded-lg text-slate-500 font-semibold">
           <span class="text-base leading-none">🪪</span>
-          <span class="text-[10px] mt-1">Code</span>
+          <span class="text-[10px] mt-1">Mein Code</span>
         </button>
-        <button type="button" onclick="inquiryViaWhatsApp()"
+        <button type="button" onclick="inquiryViaWhatsApp('allgemeine Anfrage')"
           class="flex flex-col items-center justify-center py-1 rounded-lg text-slate-500 hover:text-emerald-700 font-semibold">
           <span class="text-base leading-none">✉️</span>
           <span class="text-[10px] mt-1">Kontakt</span>
@@ -588,7 +611,17 @@
     const SUPABASE_URL = 'https://kafxfwpjdsqbumdizosh.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_WVfjWc-ehhP5l8OBQKoT8g_CajpeCcb';
     const WHATSAPP_PHONE = '491739548213';
+    // Hier deine OneSignal App-ID zwischen die Anführungszeichen eintragen:
+    const ONESIGNAL_APP_ID = '';
+
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    if (ONESIGNAL_APP_ID) {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function(OneSignal) {
+        await OneSignal.init({ appId: ONESIGNAL_APP_ID });
+      });
+    }
 
     let currentUser = null;
     let currentHighlight = {
@@ -601,8 +634,8 @@
     };
     let orderQty = 1;
     let deliveryMode = 'Abholung ab Hof';
-    let highlightImageBase64 = null;
-    let newsImageBase64 = null;
+    let composerImageBase64 = null;
+    let allNewsCache = [];
     let allCustomers = [];
     let selectedCustomerId = null;
     let onlyPendingFilter = false;
@@ -626,6 +659,23 @@
       }
     }
 
+    function dismissInstallBar() {
+      localStorage.setItem('lu_cloer_hide_install_bar', 'true');
+      document.getElementById('installPushBar').classList.add('hidden');
+    }
+
+    async function requestPushPermission() {
+      if (ONESIGNAL_APP_ID && window.OneSignalDeferred) {
+        OneSignalDeferred.push(async function(OneSignal) {
+          await OneSignal.Slidedown.promptPush();
+        });
+      } else if ('Notification' in window) {
+        const res = await Notification.requestPermission();
+        if (res === 'granted') alert('Benachrichtigungen aktiviert!');
+        else alert('Bitte Benachrichtigungen im Browser zulassen.');
+      }
+    }
+
     function switchAuthMode(mode) {
       const isLogin = mode === 'login';
       document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
@@ -638,6 +688,41 @@
       document.getElementById('authModeRegisterBtn').className = !isLogin
         ? 'py-2 rounded-lg text-xs font-bold cloer-blue text-white shadow-xs transition'
         : 'py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+    }
+
+    function switchAdminSubTab(sub) {
+      const isContent = sub === 'content';
+      document.getElementById('adminSub-content').classList.toggle('hidden', !isContent);
+      document.getElementById('adminSub-customers').classList.toggle('hidden', isContent);
+
+      document.getElementById('adminSubBtn-content').className = isContent
+        ? 'py-2.5 px-2 rounded-xl text-xs font-bold cloer-blue text-white shadow-sm transition'
+        : 'py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 transition';
+
+      document.getElementById('adminSubBtn-customers').className = !isContent
+        ? 'py-2.5 px-2 rounded-xl text-xs font-bold cloer-blue text-white shadow-sm transition'
+        : 'py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 transition';
+    }
+
+    function onComposerCategoryChange() {
+      const cat = document.getElementById('composerCategory').value;
+      const priceGroup = document.getElementById('composerPriceGroup');
+      const titleInput = document.getElementById('composerTitle');
+      const descInput = document.getElementById('composerDesc');
+
+      if (cat === 'offer') {
+        priceGroup.classList.remove('hidden');
+        titleInput.placeholder = 'z. B. Gülleschieber 6 Zoll, feuerverzinkt';
+        descInput.placeholder = 'Solide Ausführung, feuerverzinkt. Direkt ab Hof...';
+      } else if (cat === 'fleet') {
+        priceGroup.classList.add('hidden');
+        titleInput.placeholder = 'z. B. Quaderballenpresse einsatzbereit!';
+        descInput.placeholder = 'Ab sofort einsatzbereit für Heu, Stroh und Silage...';
+      } else {
+        priceGroup.classList.add('hidden');
+        titleInput.placeholder = 'z. B. Maislegen & Gülleausbringung';
+        descInput.placeholder = 'Freie Kapazitäten in der kommenden Woche! Jetzt unverbindlich anfragen.';
+      }
     }
 
     function compressImageFile(file) {
@@ -663,35 +748,147 @@
       });
     }
 
-    async function previewAdminImage(event, target) {
+    async function previewComposerImage(event) {
       const file = event.target.files[0];
       if (!file) return;
       try {
         const compressed = await compressImageFile(file);
-        if (target === 'highlight') {
-          highlightImageBase64 = compressed;
-          document.getElementById('adminHighlightPreview').src = compressed;
-          document.getElementById('adminHighlightPreviewWrap').classList.remove('hidden');
-        } else {
-          newsImageBase64 = compressed;
-          document.getElementById('adminNewsPreview').src = compressed;
-          document.getElementById('adminNewsPreviewWrap').classList.remove('hidden');
-        }
+        composerImageBase64 = compressed;
+        document.getElementById('composerPreview').src = compressed;
+        document.getElementById('composerPreviewWrap').classList.remove('hidden');
       } catch (err) {
         alert('Bild konnte nicht verarbeitet werden.');
       }
     }
 
-    function clearAdminImage(target) {
-      if (target === 'highlight') {
-        highlightImageBase64 = null;
-        document.getElementById('adminHighlightFile').value = '';
-        document.getElementById('adminHighlightPreviewWrap').classList.add('hidden');
+    function clearComposerImage() {
+      composerImageBase64 = null;
+      document.getElementById('composerFile').value = '';
+      document.getElementById('composerPreviewWrap').classList.add('hidden');
+    }
+
+    function resetComposer() {
+      document.getElementById('composerEditId').value = '';
+      document.getElementById('composerTitle').value = '';
+      document.getElementById('composerPrice').value = '';
+      document.getElementById('composerOldPrice').value = '';
+      document.getElementById('composerDesc').value = '';
+      document.getElementById('composerCancelBtn').classList.add('hidden');
+      document.getElementById('composerHeading').textContent = 'Neues Angebot / Hof-News';
+      clearComposerImage();
+    }
+
+    function loadOfferIntoComposer() {
+      document.getElementById('composerCategory').value = 'offer';
+      onComposerCategoryChange();
+      document.getElementById('composerEditId').value = 'offer-1';
+      document.getElementById('composerTitle').value = currentHighlight.title || '';
+      document.getElementById('composerPrice').value = currentHighlight.price_info || '';
+      document.getElementById('composerOldPrice').value = currentHighlight.old_price_info || '';
+      document.getElementById('composerDesc').value = currentHighlight.description || '';
+      document.getElementById('composerHeading').textContent = 'Angebot der Woche bearbeiten';
+      document.getElementById('composerCancelBtn').classList.remove('hidden');
+
+      if (currentHighlight.image_data) {
+        composerImageBase64 = currentHighlight.image_data;
+        document.getElementById('composerPreview').src = currentHighlight.image_data;
+        document.getElementById('composerPreviewWrap').classList.remove('hidden');
       } else {
-        newsImageBase64 = null;
-        document.getElementById('adminNewsFile').value = '';
-        document.getElementById('adminNewsPreviewWrap').classList.add('hidden');
+        clearComposerImage();
       }
+      document.getElementById('composerHeading').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function loadNewsIntoComposer(id) {
+      const item = allNewsCache.find(n => String(n.id) === String(id));
+      if (!item) return;
+      const cat = item.category === 'Freie Kapazitäten' ? 'capacity' : 'fleet';
+      document.getElementById('composerCategory').value = cat;
+      onComposerCategoryChange();
+      document.getElementById('composerEditId').value = item.id;
+      document.getElementById('composerTitle').value = item.title || '';
+      document.getElementById('composerDesc').value = item.content || '';
+      document.getElementById('composerHeading').textContent = 'Eintrag bearbeiten';
+      document.getElementById('composerCancelBtn').classList.remove('hidden');
+
+      if (item.image_data) {
+        composerImageBase64 = item.image_data;
+        document.getElementById('composerPreview').src = item.image_data;
+        document.getElementById('composerPreviewWrap').classList.remove('hidden');
+      } else {
+        clearComposerImage();
+      }
+      document.getElementById('composerHeading').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function publishFromComposer() {
+      const cat = document.getElementById('composerCategory').value;
+      const editId = document.getElementById('composerEditId').value.trim();
+      const title = document.getElementById('composerTitle').value.trim();
+      const description = document.getElementById('composerDesc').value.trim();
+      const price_info = document.getElementById('composerPrice').value.trim();
+      const old_price_info = document.getElementById('composerOldPrice').value.trim();
+
+      if (!title || !description) return alert('Bitte Titel und Beschreibung ausfüllen.');
+
+      if (cat === 'offer') {
+        const { error } = await db.from('seasonal_highlight').upsert({
+          id: 1,
+          title,
+          description,
+          price_info,
+          old_price_info,
+          image_data: composerImageBase64,
+          updated_at: new Date().toISOString()
+        });
+        if (error) return alert('Fehler beim Speichern: ' + error.message);
+        resetComposer();
+        alert('Angebot der Woche veröffentlicht!');
+      } else {
+        const categoryLabel = cat === 'fleet' ? 'Neu im Fuhrpark' : 'Freie Kapazitäten';
+        if (editId && editId !== 'offer-1') {
+          const { error } = await db
+            .from('news_posts')
+            .update({ title, content: description, category: categoryLabel, image_data: composerImageBase64 })
+            .eq('id', editId);
+          if (error) return alert('Fehler beim Speichern: ' + error.message);
+          resetComposer();
+          alert('Eintrag aktualisiert!');
+        } else {
+          const { error } = await db.from('news_posts').insert({
+            title,
+            content: description,
+            category: categoryLabel,
+            image_data: composerImageBase64
+          });
+          if (error) return alert('Fehler beim Veröffentlichen: ' + error.message);
+          resetComposer();
+          alert(`„${categoryLabel}“ veröffentlicht!`);
+        }
+      }
+
+      await loadHomeData();
+    }
+
+    async function clearOffer() {
+      if (!confirm('Aktuelles Angebot der Woche wirklich löschen / zurücksetzen?')) return;
+      const { error } = await db.from('seasonal_highlight').upsert({
+        id: 1,
+        title: 'Aktuelles Hof-Angebot',
+        description: 'Neue Angebote aus unserem Ersatzteilhandel folgen in Kürze.',
+        price_info: 'Auf Anfrage',
+        old_price_info: '',
+        image_data: null,
+        updated_at: new Date().toISOString()
+      });
+      if (error) return alert('Fehler: ' + error.message);
+      await loadHomeData();
+    }
+
+    async function deleteNews(id) {
+      if (!confirm('Diesen Eintrag wirklich löschen?')) return;
+      await db.from('news_posts').delete().eq('id', id);
+      await loadHomeData();
     }
 
     async function handleLogin(e) {
@@ -706,7 +903,6 @@
       btn.textContent = 'Wird geprüft...';
 
       try {
-        // Suche per Kundennummer ODER Handynummer
         const { data: byNum, error: err1 } = await db
           .from('customers')
           .select('*')
@@ -756,6 +952,7 @@
       const street = document.getElementById('regStreet').value.trim();
       const zip_city = document.getElementById('regZipCity').value.trim();
       const pin_code = document.getElementById('regPin').value.trim();
+      const referred_by = document.getElementById('regReferredBy').value.trim();
       const errEl = document.getElementById('registerError');
       const btn = document.getElementById('registerSubmitBtn');
 
@@ -764,7 +961,6 @@
       btn.textContent = 'Konto wird erstellt...';
 
       try {
-        // Vorläufige eindeutige Kennung, bis Chef die Lohnbetriebs-Kundennummer einträgt
         const tempCustNum = 'NEU-' + Math.floor(1000 + Math.random() * 9000);
         const confirmed = localStorage.getItem('lu_cloer_notice_confirmed_v1') === 'true';
 
@@ -777,6 +973,7 @@
             phone,
             street,
             zip_city,
+            referred_by: referred_by || null,
             stamps: 0,
             is_admin: false,
             has_confirmed_notice: confirmed
@@ -816,6 +1013,10 @@
       document.getElementById('mainView').classList.remove('hidden');
       document.getElementById('userStatusBar').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
+
+      if (localStorage.getItem('lu_cloer_hide_install_bar') === 'true') {
+        document.getElementById('installPushBar').classList.add('hidden');
+      }
 
       const pending = isPendingCustomerNumber(currentUser.customer_number);
       const custLabel = pending ? 'Kundennummer folgt' : `Kunde: ${currentUser.customer_number}`;
@@ -877,20 +1078,6 @@
       });
     }
 
-    function switchAdminSubTab(sub) {
-      const isParts = sub === 'parts';
-      document.getElementById('adminSub-parts').classList.toggle('hidden', !isParts);
-      document.getElementById('adminSub-contracting').classList.toggle('hidden', isParts);
-
-      document.getElementById('adminSubBtn-parts').className = isParts
-        ? 'py-2.5 px-2 rounded-xl text-xs font-bold cloer-blue text-white shadow-sm transition'
-        : 'py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 transition';
-
-      document.getElementById('adminSubBtn-contracting').className = !isParts
-        ? 'py-2.5 px-2 rounded-xl text-xs font-bold cloer-blue text-white shadow-sm transition'
-        : 'py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 transition';
-    }
-
     function parseEuroPrice(priceStr) {
       if (!priceStr) return null;
       const cleaned = priceStr.replace(/[^\d,\.]/g, '').replace(',', '.');
@@ -938,21 +1125,23 @@
     function orderViaWhatsApp() {
       const custNr = isPendingCustomerNumber(currentUser?.customer_number) ? 'neu registriert' : currentUser.customer_number;
       const custInfo = currentUser ? `${currentUser.name} (Kunde: ${custNr})` : 'Kunde';
-      const text = `Moin Team Cloer,\nich möchte gerne über die Kunden-App bestellen:\n\n• Artikel: ${currentHighlight.title}\n• Menge: ${orderQty} Stück\n• Wunsch: ${deliveryMode}\n• Kunde: ${custInfo}`;
+      const refNote = currentUser?.referred_by ? `\n• Empfohlen von: ${currentUser.referred_by}` : '';
+      const text = `Moin Team Cloer,\nich möchte gerne über die Kunden-App bestellen:\n\n• Artikel: ${currentHighlight.title}\n• Menge: ${orderQty} Stück\n• Wunsch: ${deliveryMode}\n• Kunde: ${custInfo}${refNote}`;
       window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`, '_blank');
     }
 
-    function inquiryViaWhatsApp() {
+    function inquiryViaWhatsApp(topic) {
       const custNr = isPendingCustomerNumber(currentUser?.customer_number) ? 'neu registriert' : currentUser.customer_number;
       const custInfo = currentUser ? `${currentUser.name} (Kunde: ${custNr})` : 'Kunde';
-      const text = `Moin Team Cloer,\nich habe eine Anfrage über eure Kunden-App.\n\nKunde: ${custInfo}`;
+      const subjectLine = topic ? `\n• Betreff: ${topic}` : '';
+      const text = `Moin Team Cloer,\nich habe eine Anfrage über eure Kunden-App:${subjectLine}\n• Kunde: ${custInfo}`;
       window.open(`https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`, '_blank');
     }
 
     function referColleagueViaWhatsApp() {
       const custNr = isPendingCustomerNumber(currentUser?.customer_number) ? currentUser.phone : currentUser.customer_number;
       const custInfo = currentUser ? `${currentUser.name} (${custNr})` : '';
-      const text = `Moin! Schau dir mal die Kunden-App vom Lohnunternehmen Cloer & Ersatzteilhandel in Bösel-Hülsberg an (https://lu-cloer.de).\n\nEmpfohlen von: ${custInfo} (+1 Treue-Stempel)`;
+      const text = `Moin! Schau dir mal die Kunden-App vom Lohnunternehmen Cloer & Ersatzteilhandel in Bösel-Hülsberg an: https://lu-cloer.de\n\nEmpfohlen von: ${custInfo} — bei deiner ersten Ersatzteil-Bestellung bekommen wir beide je +1 Treue-Stempel!`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
@@ -982,6 +1171,7 @@
         document.getElementById('highlightTitle').textContent = hl.title;
         document.getElementById('highlightDesc').textContent = hl.description;
         document.getElementById('highlightPriceTag').textContent = hl.price_info || 'Auf Anfrage';
+        document.getElementById('manageOfferTitle').textContent = `${hl.title} (${hl.price_info || 'Auf Anfrage'})`;
 
         const oldPriceEl = document.getElementById('highlightOldPriceTag');
         if (hl.old_price_info) {
@@ -999,17 +1189,10 @@
         if (hl.image_data) {
           document.getElementById('highlightImage').src = hl.image_data;
           document.getElementById('highlightImageWrap').classList.remove('hidden');
-          highlightImageBase64 = hl.image_data;
-          document.getElementById('adminHighlightPreview').src = hl.image_data;
-          document.getElementById('adminHighlightPreviewWrap').classList.remove('hidden');
         } else {
           document.getElementById('highlightImageWrap').classList.add('hidden');
         }
 
-        document.getElementById('adminHighlightTitle').value = hl.title;
-        document.getElementById('adminHighlightDesc').value = hl.description;
-        document.getElementById('adminHighlightPrice').value = hl.price_info || '';
-        document.getElementById('adminHighlightOldPrice').value = hl.old_price_info || '';
         updateOrderSummary();
       } else {
         document.getElementById('highlightTitle').textContent = 'Aktuelles Hof-Angebot';
@@ -1017,61 +1200,79 @@
       }
 
       const { data: news } = await db.from('news_posts').select('*').order('created_at', { ascending: false });
-      const list = document.getElementById('newsList');
+      allNewsCache = news || [];
+
+      const fleetList = document.getElementById('fleetNewsList');
+      const capList = document.getElementById('capacityNewsList');
       const adminManage = document.getElementById('adminNewsManageList');
-      list.innerHTML = '';
+
+      fleetList.innerHTML = '';
+      capList.innerHTML = '';
       if (adminManage) adminManage.innerHTML = '';
 
-      if (!news || news.length === 0) {
-        list.innerHTML = '<p class="text-sm text-slate-500 bg-white p-4 rounded-2xl border border-slate-200">Aktuell keine neuen Hof-Meldungen vorhanden.</p>';
-        return;
-      }
+      const fleetItems = allNewsCache.filter(n => (n.category || 'Neu im Fuhrpark') === 'Neu im Fuhrpark');
+      const capItems = allNewsCache.filter(n => n.category === 'Freie Kapazitäten');
 
-      news.forEach((item, idx) => {
-        const dateStr = new Date(item.created_at).toLocaleDateString('de-DE');
+      fleetItems.forEach(item => {
         const imgHtml = item.image_data
           ? `<img src="${item.image_data}" alt="${item.title}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200 my-2" />`
           : '';
-        list.innerHTML += `
-          <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-            <div class="flex justify-between items-center text-[11px] mb-1">
-              <span class="font-bold uppercase tracking-wider text-amber-700">${idx === 0 ? 'NEU IM FUHRPARK / AKTUELL' : 'HOF-NEWS'}</span>
-              <span class="text-slate-400">${dateStr}</span>
+        const safeTitle = (item.title || '').replace(/'/g, "\\'");
+        fleetList.innerHTML += `
+          <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider cloer-blue-text">
+              🚜 NEU IM FUHRPARK
             </div>
-            <h4 class="font-display text-xl font-extrabold text-slate-900">${item.title}</h4>
+            <h4 class="font-display text-2xl font-extrabold text-slate-900 leading-tight">${item.title}</h4>
             ${imgHtml}
-            <p class="text-sm text-slate-700 mt-1 whitespace-pre-line leading-relaxed">${item.content}</p>
+            <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${item.content}</p>
+            <button type="button" onclick="inquiryViaWhatsApp('${safeTitle}')"
+              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-2xs transition">
+              💬 Einsatz per WhatsApp anfragen
+            </button>
           </article>`;
+      });
 
-        if (adminManage) {
+      capItems.forEach(item => {
+        const imgHtml = item.image_data
+          ? `<img src="${item.image_data}" alt="${item.title}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200 my-2" />`
+          : '';
+        const safeTitle = (item.title || '').replace(/'/g, "\\'");
+        capList.innerHTML += `
+          <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+              📅 FREIE KAPAZITÄTEN
+            </div>
+            <h4 class="font-display text-2xl font-extrabold text-slate-900 leading-tight">${item.title}</h4>
+            ${imgHtml}
+            <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${item.content}</p>
+            <button type="button" onclick="inquiryViaWhatsApp('Freie Kapazitäten: ${safeTitle}')"
+              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-2xs transition">
+              💬 Einsatz per WhatsApp anfragen
+            </button>
+          </article>`;
+      });
+
+      if (fleetItems.length === 0 && capItems.length === 0) {
+        fleetList.innerHTML = '<p class="text-sm text-slate-500 bg-white p-4 rounded-2xl border border-slate-200">Aktuell keine neuen Hof-Meldungen vorhanden.</p>';
+      }
+
+      if (adminManage) {
+        allNewsCache.forEach(item => {
+          const catLabel = item.category || 'Neu im Fuhrpark';
           adminManage.innerHTML += `
-            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs">
-              <span class="font-semibold text-slate-800 truncate pr-2">${item.title}</span>
-              <button type="button" onclick="deleteNews('${item.id}')" class="text-red-600 font-bold shrink-0">Löschen</button>
+            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs gap-2">
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase cloer-blue-text">${catLabel}</span>
+                <div class="font-bold text-slate-800 truncate">${item.title}</div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <button type="button" onclick="loadNewsIntoComposer('${item.id}')" class="cloer-blue-text font-bold underline">Bearbeiten</button>
+                <button type="button" onclick="deleteNews('${item.id}')" class="text-red-600 font-bold">Löschen</button>
+              </div>
             </div>`;
-        }
-      });
-    }
-
-    async function saveHighlight() {
-      const title = document.getElementById('adminHighlightTitle').value.trim();
-      const description = document.getElementById('adminHighlightDesc').value.trim();
-      const price_info = document.getElementById('adminHighlightPrice').value.trim();
-      const old_price_info = document.getElementById('adminHighlightOldPrice').value.trim();
-      if (!title || !description) return alert('Bitte Titel und Beschreibung ausfüllen.');
-
-      const { error } = await db.from('seasonal_highlight').upsert({
-        id: 1,
-        title,
-        description,
-        price_info,
-        old_price_info,
-        image_data: highlightImageBase64,
-        updated_at: new Date().toISOString()
-      });
-      if (error) return alert('Fehler beim Speichern: ' + error.message);
-      alert('Angebot der Woche veröffentlicht!');
-      await loadHomeData();
+        });
+      }
     }
 
     async function saveRewardText() {
@@ -1079,7 +1280,7 @@
       if (!reward_text) return alert('Bitte einen Prämien-Text eingeben.');
       const { error } = await db.from('seasonal_highlight').upsert({
         id: 1,
-        title: currentHighlight.title || 'Aktuelles Angebot',
+        title: currentHighlight.title || 'Aktuelles Hof-Angebot',
         description: currentHighlight.description || '',
         price_info: currentHighlight.price_info || '',
         old_price_info: currentHighlight.old_price_info || '',
@@ -1088,29 +1289,6 @@
       });
       if (error) return alert('Fehler: ' + error.message);
       alert('Prämien-Text gespeichert!');
-      await loadHomeData();
-    }
-
-    async function addNews() {
-      const title = document.getElementById('adminNewsTitle').value.trim();
-      const content = document.getElementById('adminNewsContent').value.trim();
-      if (!title || !content) return alert('Bitte Überschrift und Text eingeben.');
-      const { error } = await db.from('news_posts').insert({
-        title,
-        content,
-        image_data: newsImageBase64
-      });
-      if (error) return alert('Fehler beim Veröffentlichen: ' + error.message);
-      document.getElementById('adminNewsTitle').value = '';
-      document.getElementById('adminNewsContent').value = '';
-      clearAdminImage('news');
-      alert('Hof-News veröffentlicht!');
-      await loadHomeData();
-    }
-
-    async function deleteNews(id) {
-      if (!confirm('Diese Hof-News wirklich löschen?')) return;
-      await db.from('news_posts').delete().eq('id', id);
       await loadHomeData();
     }
 
@@ -1190,6 +1368,15 @@
       document.getElementById('selCustSub').textContent = `${nrText} · Handy: ${cust.phone || '—'} · PIN: ${cust.pin_code}`;
       const addr = [cust.street, cust.zip_city].filter(Boolean).join(', ');
       document.getElementById('selCustAddress').textContent = addr ? `Adresse: ${addr}` : '';
+
+      const refEl = document.getElementById('selCustRef');
+      if (cust.referred_by) {
+        refEl.textContent = `👥 Empfohlen von: ${cust.referred_by}`;
+        refEl.classList.remove('hidden');
+      } else {
+        refEl.classList.add('hidden');
+      }
+
       document.getElementById('selCustStampBadge').textContent = `${cust.stamps} / 10 Stempel`;
 
       document.getElementById('editCustNum').value = isPendingCustomerNumber(cust.customer_number) ? '' : cust.customer_number;
@@ -1244,6 +1431,17 @@
         .eq('id', cust.id);
       if (error) return alert('Fehler beim Speichern: ' + error.message);
       alert('Kundendaten & Kundennummer gespeichert!');
+      await loadAdminCustomers();
+    }
+
+    async function deleteSelectedCustomer() {
+      const cust = allCustomers.find(c => c.id === selectedCustomerId);
+      if (!cust) return;
+      if (cust.id === currentUser.id) return alert('Dein eigenes Admin-Konto kannst du nicht löschen.');
+      if (!confirm(`Kunde "${cust.name}" wirklich endgültig löschen?`)) return;
+      const { error } = await db.from('customers').delete().eq('id', cust.id);
+      if (error) return alert('Fehler: ' + error.message);
+      selectedCustomerId = null;
       await loadAdminCustomers();
     }
 
