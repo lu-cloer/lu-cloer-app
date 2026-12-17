@@ -208,9 +208,9 @@
       <!-- TAB 1: ANGEBOTE & TREUE-STEMPEL -->
       <section id="section-offers" class="p-3 space-y-3.5">
         <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">
-            ANGEBOT DER WOCHE — Ersatzteilhandel
-          </div>
+         <div id="highlightBadge" class="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+           ANGEBOT DER WOCHE — Ersatzteilhandel
+         </div>
 
           <h3 id="highlightTitle" class="font-display text-2xl font-extrabold text-slate-900 leading-tight">
             Wird geladen...
@@ -366,7 +366,10 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Titel</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ober-Überschrift / Rubrik (frei änderbar)</label>
+              <input id="composerBadge" type="text" placeholder="z. B. Neujahrsgrüße, Saison-Info, Neu im Fuhrpark"
+                class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
+            </div>
               <input id="composerTitle" type="text" placeholder="z. B. Gülleschieber 6 Zoll, feuerverzinkt"
                 class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
             </div>
@@ -704,26 +707,33 @@
         : 'py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-200 text-slate-700 transition';
     }
 
-    function onComposerCategoryChange() {
-      const cat = document.getElementById('composerCategory').value;
-      const priceGroup = document.getElementById('composerPriceGroup');
-      const titleInput = document.getElementById('composerTitle');
-      const descInput = document.getElementById('composerDesc');
+   function onComposerCategoryChange() {
+  const cat = document.getElementById('composerCategory').value;
+  const priceGroup = document.getElementById('composerPriceGroup');
+  const titleInput = document.getElementById('composerTitle');
+  const descInput = document.getElementById('composerDesc');
+  const badgeInput = document.getElementById('composerBadge');
 
-      if (cat === 'offer') {
-        priceGroup.classList.remove('hidden');
-        titleInput.placeholder = 'z. B. Gülleschieber 6 Zoll, feuerverzinkt';
-        descInput.placeholder = 'Solide Ausführung, feuerverzinkt. Direkt ab Hof...';
-      } else if (cat === 'fleet') {
-        priceGroup.classList.add('hidden');
-        titleInput.placeholder = 'z. B. Quaderballenpresse einsatzbereit!';
-        descInput.placeholder = 'Ab sofort einsatzbereit für Heu, Stroh und Silage...';
-      } else {
-        priceGroup.classList.add('hidden');
-        titleInput.placeholder = 'z. B. Maislegen & Gülleausbringung';
-        descInput.placeholder = 'Freie Kapazitäten in der kommenden Woche! Jetzt unverbindlich anfragen.';
-      }
-    }
+  if (cat === 'offer') {
+    priceGroup.classList.remove('hidden');
+    if (!badgeInput.value) badgeInput.value = 'ANGEBOT DER WOCHE — Ersatzteilhandel';
+    badgeInput.placeholder = 'z. B. Ersatzteil-Tipp oder Saison-Aktion';
+    titleInput.placeholder = 'z. B. Gülleschieber 6 Zoll, feuerverzinkt';
+    descInput.placeholder = 'Solide Ausführung, feuerverzinkt. Direkt ab Hof...';
+  } else if (cat === 'fleet') {
+    priceGroup.classList.add('hidden');
+    if (!badgeInput.value || badgeInput.value === 'ANGEBOT DER WOCHE — Ersatzteilhandel') badgeInput.value = 'Neu im Fuhrpark';
+    badgeInput.placeholder = 'z. B. Neujahrsgrüße, Info oder Neu im Fuhrpark';
+    titleInput.placeholder = 'z. B. Guten Rutsch ins neue Jahr!';
+    descInput.placeholder = 'Wir wünschen allen Kunden einen guten Start...';
+  } else {
+    priceGroup.classList.add('hidden');
+    if (!badgeInput.value || badgeInput.value === 'ANGEBOT DER WOCHE — Ersatzteilhandel') badgeInput.value = 'Aktuelles aus dem Lohnbetrieb';
+    badgeInput.placeholder = 'z. B. Freie Termine, Saison-Hinweis oder Gruß';
+    titleInput.placeholder = 'z. B. Maislegen & Gülleausbringung';
+    descInput.placeholder = 'Freie Kapazitäten in der kommenden Woche! Jetzt unverbindlich anfragen.';
+  }
+}
 
     function compressImageFile(file) {
       return new Promise((resolve, reject) => {
@@ -770,6 +780,7 @@
     function resetComposer() {
       document.getElementById('composerEditId').value = '';
       document.getElementById('composerTitle').value = '';
+      document.getElementById('composerBadge').value = '';
       document.getElementById('composerPrice').value = '';
       document.getElementById('composerOldPrice').value = '';
       document.getElementById('composerDesc').value = '';
@@ -804,6 +815,7 @@
       if (!item) return;
       const cat = item.category === 'Freie Kapazitäten' ? 'capacity' : 'fleet';
       document.getElementById('composerCategory').value = cat;
+      document.getElementById('composerBadge').value = item.category || '';
       onComposerCategoryChange();
       document.getElementById('composerEditId').value = item.id;
       document.getElementById('composerTitle').value = item.title || '';
@@ -845,8 +857,9 @@
         resetComposer();
         alert('Angebot der Woche veröffentlicht!');
       } else {
-        const categoryLabel = cat === 'fleet' ? 'Neu im Fuhrpark' : 'Freie Kapazitäten';
-        if (editId && editId !== 'offer-1') {
+        const customBadge = document.getElementById('composerBadge').value.trim();
+        const categoryLabel = customBadge || (cat === 'fleet' ? 'Neu im Fuhrpark' : 'Aktuelles aus dem Lohnbetrieb');
+          if (editId && editId !== 'offer-1') {
           const { error } = await db
             .from('news_posts')
             .update({ title, content: description, category: categoryLabel, image_data: composerImageBase64 })
@@ -1210,54 +1223,34 @@
       capList.innerHTML = '';
       if (adminManage) adminManage.innerHTML = '';
 
-      const fleetItems = allNewsCache.filter(n => (n.category || 'Neu im Fuhrpark') === 'Neu im Fuhrpark');
-      const capItems = allNewsCache.filter(n => n.category === 'Freie Kapazitäten');
+    const allItems = allNewsCache || [];
 
-      fleetItems.forEach(item => {
-        const imgHtml = item.image_data
-          ? `<img src="${item.image_data}" alt="${item.title}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200 my-2" />`
-          : '';
-        const safeTitle = (item.title || '').replace(/'/g, "\\'");
-        fleetList.innerHTML += `
-          <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider cloer-blue-text">
-              🚜 NEU IM FUHRPARK
-            </div>
-            <h4 class="font-display text-2xl font-extrabold text-slate-900 leading-tight">${item.title}</h4>
-            ${imgHtml}
-            <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${item.content}</p>
-            <button type="button" onclick="inquiryViaWhatsApp('${safeTitle}')"
-              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-2xs transition">
-              💬 Einsatz per WhatsApp anfragen
-            </button>
-          </article>`;
-      });
+   allItems.forEach(item => {
+     const imgHtml = item.image_data
+       ? `<img src="${item.image_data}" alt="${item.title}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200 my-2" />`
+       : '';
+     const safeTitle = (item.title || '').replace(/'/g, "\\'");
+     const badgeText = (item.category || 'Hof-News').toUpperCase();
+     fleetList.innerHTML += `
+       <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+         <div class="text-[11px] font-bold uppercase tracking-wider cloer-blue-text">
+           ${badgeText}
+        </div>
+        <h4 class="font-display text-2xl font-extrabold text-slate-900 leading-tight">${item.title}</h4>
+        ${imgHtml}
+        <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${item.content}</p>
+        <button type="button" onclick="inquiryViaWhatsApp('${safeTitle}')"
+         class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-2xs transition">
+         💬 Einsatz per WhatsApp anfragen
+       </button>
+      </article>`;
+});
 
-      capItems.forEach(item => {
-        const imgHtml = item.image_data
-          ? `<img src="${item.image_data}" alt="${item.title}" class="w-full max-h-56 object-cover rounded-xl border border-slate-200 my-2" />`
-          : '';
-        const safeTitle = (item.title || '').replace(/'/g, "\\'");
-        capList.innerHTML += `
-          <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-              📅 FREIE KAPAZITÄTEN
-            </div>
-            <h4 class="font-display text-2xl font-extrabold text-slate-900 leading-tight">${item.title}</h4>
-            ${imgHtml}
-            <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${item.content}</p>
-            <button type="button" onclick="inquiryViaWhatsApp('Freie Kapazitäten: ${safeTitle}')"
-              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow-2xs transition">
-              💬 Einsatz per WhatsApp anfragen
-            </button>
-          </article>`;
-      });
+if (allItems.length === 0) {
+  fleetList.innerHTML = '<p class="text-sm text-slate-500 bg-white p-4 rounded-2xl border border-slate-200">Aktuell keine neuen Hof-Meldungen vorhanden.</p>';
+}
 
-      if (fleetItems.length === 0 && capItems.length === 0) {
-        fleetList.innerHTML = '<p class="text-sm text-slate-500 bg-white p-4 rounded-2xl border border-slate-200">Aktuell keine neuen Hof-Meldungen vorhanden.</p>';
-      }
-
-      if (adminManage) {
+         if (adminManage) {
         allNewsCache.forEach(item => {
           const catLabel = item.category || 'Neu im Fuhrpark';
           adminManage.innerHTML += `
