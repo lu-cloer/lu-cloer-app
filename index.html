@@ -179,20 +179,26 @@
 
     <!-- HAUPTBEREICH NACH ANMELDUNG -->
     <main id="mainView" class="hidden flex-1 flex flex-col">
-      <!-- App-Icon & Push Hinweis-Leiste -->
-      <div id="installPushBar" class="mx-3 mt-2.5 bg-white border border-slate-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px] shadow-2xs">
-        <div class="text-slate-700 leading-snug">
-          📲 <strong>Als App speichern:</strong> Im Browser auf <em>„Zum Home-Bildschirm“</em> tippen.
+   <!-- App-Icon & Push Hinweis-Leiste -->
+      <div id="installPushBar" class="mx-3 mt-2.5 bg-white border border-slate-200 rounded-xl p-3 flex flex-col gap-2 text-xs shadow-2xs">
+        <div class="flex items-start justify-between gap-2">
+          <div class="text-slate-700 leading-snug">
+            <strong>📲 Icon direkt aufs Handy legen:</strong><br/>
+            <span id="installHintText">Du kannst unsere App als Symbol auf deinem Startbildschirm speichern – und den Ping für neue Angebote aktivieren.</span>
+          </div>
+          <button type="button" onclick="dismissInstallBar()" class="text-slate-400 hover:text-slate-700 font-bold px-1 shrink-0">✕</button>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="enablePushBtn" onclick="requestPushPermission()"
-            class="cloer-blue text-white font-bold px-2.5 py-1 rounded-lg text-[10px]">
-            🔔 Ping an
+        <div class="flex items-center gap-2">
+          <button type="button" id="installAppBtn" onclick="installAppNow()"
+            class="hidden flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 py-2 rounded-lg text-xs transition">
+            📲 Icon installieren
           </button>
-          <button type="button" onclick="dismissInstallBar()" class="text-slate-400 hover:text-slate-700 font-bold px-1">✕</button>
+          <button type="button" id="enablePushBtn" onclick="requestPushPermission()"
+            class="flex-1 cloer-blue cloer-blue-hover text-white font-bold px-3 py-2 rounded-lg text-xs transition">
+            🔔 Ping aktivieren
+          </button>
         </div>
       </div>
-
       <!-- Obere Schnell-Umschaltung -->
       <div class="grid grid-cols-2 gap-2 px-3 pt-2.5 pb-1">
         <button onclick="switchTab('offers')" id="topTab-offers"
@@ -379,6 +385,8 @@
               <input id="composerBadge" type="text" placeholder="z. B. Neujahrsgrüße, Saison-Info, Neu im Fuhrpark"
                 class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
             </div>
+            <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Titel</label>
               <input id="composerTitle" type="text" placeholder="z. B. Gülleschieber 6 Zoll, feuerverzinkt"
                 class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm" />
             </div>
@@ -438,7 +446,7 @@
 
             <div id="adminNewsManageList" class="space-y-2"></div>
           </div>
-       
+        </div>
         <!-- REITER 2: STEMPEL VERGEBEN, KUNDEN BEARBEITEN & PRÄMIENTEXT -->
         <div id="adminSub-customers" class="hidden space-y-3.5">
           <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
@@ -680,7 +688,45 @@
       localStorage.setItem('lu_cloer_hide_install_bar', 'true');
       document.getElementById('installPushBar').classList.add('hidden');
     }
+let deferredInstallPrompt = null;
 
+    // Android-Installations-Abfrage abfangen und Button anzeigen
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    // Wenn der Kunde auf „Icon installieren“ tippt
+    async function installAppNow() {
+      if (!deferredInstallPrompt) {
+        alert('Bitte tippe im Browser-Menü auf „Installieren“ bzw. „Zum Home-Bildschirm“.');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        document.getElementById('installAppBtn').classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+    }
+
+    // Erkennen, ob iPhone genutzt wird oder die App schon als Icon läuft
+    function updateInstallBarForDevice() {
+      const bar = document.getElementById('installPushBar');
+      const hint = document.getElementById('installHintText');
+      if (!bar || !hint) return;
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+      if (isStandalone) {
+        hint.textContent = 'Super, die App liegt schon auf deinem Handy! Aktiviere hier den Ping für neue Angebote:';
+      } else if (isIOS) {
+        hint.innerHTML = 'Auf dem iPhone: Unten auf das <strong>Teilen-Symbol</strong> tippen → <strong>„Zum Home-Bildschirm“</strong>. Danach hier den Ping einschalten:';
+      }
+    }
     async function requestPushPermission() {
       if (ONESIGNAL_APP_ID && window.OneSignalDeferred) {
         OneSignalDeferred.push(async function(OneSignal) {
@@ -1040,7 +1086,8 @@
       document.getElementById('mainView').classList.remove('hidden');
       document.getElementById('userStatusBar').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
-
+      updateInstallBarForDevice();
+      
       if (localStorage.getItem('lu_cloer_hide_install_bar') === 'true') {
         document.getElementById('installPushBar').classList.add('hidden');
       }
