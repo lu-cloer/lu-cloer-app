@@ -1139,7 +1139,8 @@ let deferredInstallPrompt = null;
           topBtn.textContent = label;
         }
       });
-
+        if (tab === 'code') loadStampHistory();
+ 
       ['offers', 'news', 'code', 'admin'].forEach(t => {
         const bBtn = document.getElementById('botTab-' + t);
         if (!bBtn) return;
