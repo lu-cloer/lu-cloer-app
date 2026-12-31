@@ -875,7 +875,18 @@
       document.getElementById('setupModal')?.classList.add('hidden');
     }
 
-    function skipSetupModal() {
+   async function skipSetupModal() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      if (!isIos || isStandalone) {
+        await requestPushPermission();
+      } else {
+        alert('Auf dem iPhone bitte erst zum Home-Bildschirm hinzufügen und über das Icon öffnen – dort klappt der Ping.');
+      }
+
       localStorage.setItem('lu_cloer_setup_done_v1', 'true');
       document.getElementById('setupModal')?.classList.add('hidden');
     }
